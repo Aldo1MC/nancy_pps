@@ -79,7 +79,7 @@ export type RealtimeCallbacks = {
   onTranscriptDone: (resumen: ResumenClinico) => void;
   onNoConsent: () => void;
   onError: (msg: string) => void;
-  onShowPatologias: () => void; // Disparador visual para la interfaz
+  onShowPatologias: () => void; // Disparador visual agregado
 };
 
 let session: RealtimeSession | null = null;
@@ -92,13 +92,11 @@ export async function startNancy(callbacks: RealtimeCallbacks): Promise<void> {
   console.log("🚀 startNancy iniciando...");
 
   try {
-    const ephemeralKey = import.meta.env.VITE_OPENAI_API_KEY; 
-    
-    if (!ephemeralKey) {
-      callbacks.onError("Falta la API Key en el archivo .env");
-      return;
-    }
-    console.log("🔑 Usando llave local");
+    console.log("🔑 Solicitando token a Lambda...");
+    const res = await fetch(`${LAMBDA_URL}/token?voice=sage`);
+    const data = await res.json();
+    const ephemeralKey = data.value;
+    console.log("🔑 Token recibido:", ephemeralKey ? "OK" : "VACÍO");
 
     agent = new RealtimeAgent({
       name: "Nancy",
@@ -107,7 +105,7 @@ export async function startNancy(callbacks: RealtimeCallbacks): Promise<void> {
 
     session = new RealtimeSession(agent, {
       model: "gpt-realtime-1.5",
-      transport: "websocket",
+      transport: "webrtc",
     });
 
     session.on("history_updated" as any, (history: any[]) => {
@@ -153,13 +151,9 @@ export async function startNancy(callbacks: RealtimeCallbacks): Promise<void> {
       console.error("❌ Error en sesión Realtime:", err);
       callbacks.onError("Error en la sesión de voz");
     });
-    
-    await session.connect({
-      apiKey: import.meta.env.VITE_OPENAI_API_KEY,
-      useInsecureApiKey: true
-    });
 
     console.log("🔌 Conectando sesión...");
+    await session.connect({ apiKey: ephemeralKey });
     console.log("✅ Sesión conectada");
     callbacks.onSessionActive(true);
     session.sendMessage("Inicia la conversación con el saludo y la pregunta de consentimiento.");
