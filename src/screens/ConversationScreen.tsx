@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Player } from '@lottiefiles/react-lottie-player';
+import PatologiasSelector from './PatologiasSelector';
 
 const ROTATING_TEXTS = [
   'Estoy escuchándote...',
@@ -10,9 +11,11 @@ const ROTATING_TEXTS = [
 
 type ConversationScreenProps = {
   onStop: () => void;
+  showPatologiasModal: boolean;
+  onHidePatologiasModal: () => void;
 };
 
-export default function ConversationScreen({ onStop }: ConversationScreenProps) {
+export default function ConversationScreen({ onStop, showPatologiasModal, onHidePatologiasModal }: ConversationScreenProps) {
   const [textIndex, setTextIndex] = useState(0);
 
   useEffect(() => {
@@ -23,14 +26,14 @@ export default function ConversationScreen({ onStop }: ConversationScreenProps) 
   }, []);
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-white flex flex-col">
+    <div className="h-screen w-screen overflow-hidden bg-white flex flex-col relative">
       {/* Header con logos */}
       <div className="flex items-center justify-between p-8">
         <img src="/unam_logo.png" alt="UNAM" className="h-40 object-contain" />
         <img src="/dgas_logo.png" alt="DGAS" className="h-40 object-contain" />
       </div>
 
-      {/* Contenido centrado — padding inferior para no quedar tapado por la banda fija */}
+      {/* Contenido centrado */}
       <div className="flex-1 flex flex-col items-center justify-center gap-6 pb-44">
         <h1 className="text-5xl font-bold" style={{ color: '#003C71' }}>
           Hola, soy Nancy
@@ -65,6 +68,11 @@ export default function ConversationScreen({ onStop }: ConversationScreenProps) 
         </button>
         <span className="text-lg text-gray-400">Terminar</span>
       </div>
+
+      {/* Modal interactivo de patologías */}
+      {showPatologiasModal && (
+        <PatologiasSelector onContinuar={onHidePatologiasModal} />
+      )}
     </div>
   );
 }

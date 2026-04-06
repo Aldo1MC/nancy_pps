@@ -1,11 +1,13 @@
 // src/logic/pdf.ts
+// src/logic/pdf.ts
 import jsPDF from "jspdf";
 import { RobotoRegular } from "../fonts/roboto-base64";
-import type { ResumenClinico } from "./types";
+import type { ResumenClinico } from "./types"; // Nuestro puente
 
 export async function descargarPDF(resumenClinico: ResumenClinico): Promise<void> {
   const doc = new jsPDF();
 
+  // ... (Toda la configuración inicial de fuentes, logos y cabecera se mantiene igual)
   doc.addFileToVFS("Roboto-Regular.ttf", RobotoRegular);
   doc.addFont("Roboto-Regular.ttf", "Roboto", "normal");
   doc.setFont("Roboto");
@@ -56,13 +58,8 @@ export async function descargarPDF(resumenClinico: ResumenClinico): Promise<void
   y += 8;
   doc.setFontSize(13);
   doc.setTextColor(0, 60, 113);
-  doc.text("HISTORIA CLÍNICA", pageWidth / 2, y, { align: "center" });
-
-  y += 5;
-  doc.setFontSize(8);
-  doc.setTextColor(120, 120, 120);
-  doc.text("Resumen generado por asistente preclínico", pageWidth / 2, y, { align: "center" });
-
+  doc.text("HISTORIA CLÍNICA PARA LA OBTENCION DE CERTIFICADO MEDICO", pageWidth / 2, y, { align: "center" });
+  
   y += 8;
 
   function capitalize(str: string): string {
@@ -125,56 +122,150 @@ export async function descargarPDF(resumenClinico: ResumenClinico): Promise<void
       } else {
         doc.setTextColor(40, 40, 40);
       }
-
       doc.text(prettyValue, x + 2, y + 4);
-    });
+  });
     y += 11;
-  }
+}
 
-  function addDivider() {
+  function addPatologiaRow(label: string, laTiene: boolean) {
     doc.setDrawColor(200, 200, 200);
-    doc.setLineWidth(0.2);
-    doc.line(margin + 2, y, pageWidth - margin - 2, y);
-    y += 5;
+    doc.line(margin, y + 2, margin + contentWidth, y + 2);
+
+    doc.setFontSize(8);
+    doc.text(label, margin + 2, y);
+
+    const xSi = margin + 110;
+    const xNo = margin + 130;
+
+    doc.rect(xSi - 2, y - 3, 4, 4); 
+    doc.rect(xNo - 2, y - 3, 4, 4);
+
+    if (laTiene) {
+      doc.text("X", xSi - 1, y);
+    } else {
+      doc.text("X", xNo - 1, y);
+    }
+    y += 6;
   }
 
-  addSection("1. Ficha de Identificación");
+  // --- 1.- FICHA DE IDENTIFICACIÓN ---
+  addSection("1.- FICHA DE IDENTIFICACIÓN");
+  
+  // Aquí usamos las variables exactas de nuestro types.ts
   addFieldRow([
-    { label: "Nombre completo", value: resumenClinico.nombre_completo },
+    { label: "Nombre", value: resumenClinico.nombre },
+    { label: "Sexo", value: resumenClinico.sexo },
+    { label: "Edad", value: resumenClinico.edad },
+    { label: "Teléfono", value: resumenClinico.telefono }
+  ]);
+
+  addFieldRow([
+    { label: "Facultad o escuela", value: resumenClinico.facultad_escuela },
     { label: "Número de cuenta", value: resumenClinico.numero_cuenta },
+    { label: "Fecha y hora de elaboración", value: resumenClinico.fecha_elaboracion }
   ]);
-  addFieldRow([
-    { label: "Edad", value: resumenClinico.edad ? `${resumenClinico.edad} años` : "" },
-    { label: "Fecha", value: resumenClinico.fecha_elaboracion || new Date().toLocaleDateString("es-MX") },
-  ]);
-  addDivider();
 
-  addSection("2. Motivo de Consulta");
-  addField("Motivo", resumenClinico.motivo_consulta);
-  addField("Síntomas actuales", resumenClinico.sintomas);
-  addDivider();
+  // --- 2.- MOTIVO DE SOLICITUD ---
+  addSection("2.- MOTIVO DE SOLICITUD");
+  addField("Motivo", resumenClinico.motivo_solicitud);
 
-  addSection("3. Antecedentes Heredofamiliares");
-  addField("Antecedentes familiares", resumenClinico.antecedentes_familiares);
-  addDivider();
+  y += 5; 
+  // --- 3.- ANTECEDENTES PERSONALES PATOLÓGICOS ---
+  addSection("3.- ANTECEDENTES PERSONALES PATOLÓGICOS");
 
-  addSection("4. Antecedentes Personales Patológicos");
-  addField("Enfermedades previas", resumenClinico.enfermedades_previas);
-  addField("Cirugías previas", resumenClinico.cirugias_previas);
-  addFieldRow([
-    { label: "Alergias", value: resumenClinico.alergias },
-    { label: "Medicamentos actuales", value: resumenClinico.medicamentos_actuales },
-  ]);
-  addDivider();
+  doc.setFontSize(9);
+  doc.setTextColor(0, 60, 113);
+  doc.text("Patología", margin + 2, y);
+  doc.text("Sí", pageWidth / 2 + 20, y);
+  doc.text("No", pageWidth / 2 + 40, y);
+  y += 6; 
 
-  addSection("5. Antecedentes No Patológicos");
-  addField("Hábitos de vida", resumenClinico.habitos_de_vida);
-  addDivider();
+  // Apuntamos correctamente al objeto anidado antecedentes_patologicos
+  addPatologiaRow("Cardiopatias", resumenClinico.antecedentes_patologicos.cardiopatias);
+  addPatologiaRow("Hipertensión arterial", resumenClinico.antecedentes_patologicos.hipertension_arterial);
+  addPatologiaRow("Diabetes", resumenClinico.antecedentes_patologicos.diabetes);
+  addPatologiaRow("Padecimientos endocrinológicos", resumenClinico.antecedentes_patologicos.endocrinologicos);
+  addPatologiaRow("Obesidad", resumenClinico.antecedentes_patologicos.obesidad);
+  addPatologiaRow("Padecimientos respiratorios", resumenClinico.antecedentes_patologicos.respiratorios);
+  addPatologiaRow("Padecimientos neurológicos", resumenClinico.antecedentes_patologicos.neurologicos);
+  addPatologiaRow("Padecimientos Psiquiatricos", resumenClinico.antecedentes_patologicos.psiquiatricos);
+  addPatologiaRow("Hepatitis", resumenClinico.antecedentes_patologicos.hepatitis);
+  addPatologiaRow("Artropatias", resumenClinico.antecedentes_patologicos.artropatias);
+  addPatologiaRow("Alcoholismo", resumenClinico.antecedentes_patologicos.alcoholismo);
+  addPatologiaRow("Tabaquismo", resumenClinico.antecedentes_patologicos.tabaquismo);
+  addPatologiaRow("Uso de drogas ilegales", resumenClinico.antecedentes_patologicos.drogas_ilegales);
+  addPatologiaRow("Otras", resumenClinico.antecedentes_patologicos.otras);
 
-  if (resumenClinico.informacion_adicional?.trim()) {
-    addSection("6. Información Adicional");
-    addField("Observaciones", resumenClinico.informacion_adicional);
-  }
+  y += 4;
+
+  addField("Alergias", resumenClinico.alergias);
+  addField("Inmunizaciones", resumenClinico.inmunizaciones);
+  addField("Tipo de sangre", resumenClinico.tipo_sangre);
+  addField("En caso de responder “sí” a algún padecimiento, especificar diagnóstico, tiempo de evolución y tratamiento: ", resumenClinico.detalles_tratamiento);
+  
+  // ... (El resto del código de la Exploración Física, Plan, Pronóstico y Firmas de tu compañero queda intacto)
+  addSection("4.- EXPLORACIÓN FÍSICA");
+
+  const x1 = margin + 2;            
+  const x2 = pageWidth / 2 + 5;     
+
+  const yInicioSeccion = y; 
+  
+  doc.setFontSize(8);
+  doc.setTextColor(0, 60, 113);
+  doc.text("SIGNOS VITALES / SOMATOMETRÍA", x1, y);
+  y += 5;
+  
+  doc.setTextColor(60, 60, 60);
+  doc.text("FC: __________ lpm", x1, y);
+
+  let yDerecha = yInicioSeccion; 
+  doc.setTextColor(0, 60, 113);
+  doc.text("ÁREA CARDIOPULMONAR", x2, yDerecha);
+  yDerecha += 5;
+
+  const dibujarHallazgo = (label: string, yPos: number) => {
+    doc.setTextColor(60, 60, 60);
+    doc.text(label, x2, yPos);
+    doc.text("Norm [  ]  Alt [  ]", x2 + 45, yPos); 
+  };
+
+  dibujarHallazgo("Ruidos Cardiacos", yDerecha);
+  dibujarHallazgo("Campos Pulmonares", yDerecha + 5);
+  dibujarHallazgo("Soplos / Arritmias", yDerecha + 10);
+  
+  yDerecha += 20;
+
+  doc.setTextColor(0, 60, 113);
+  doc.text("PIEL Y ANEXOS", x2, yDerecha);
+  yDerecha += 5;
+  dibujarHallazgo("Color / Hidratación", yDerecha);
+  dibujarHallazgo("Lesiones / Micosis", yDerecha + 5);
+
+  y = Math.max(y + 35, yDerecha + 10);
+
+  addSection("5.- PLAN");
+  doc.setDrawColor(180, 180, 180);
+  doc.rect(margin, y, contentWidth, 25); 
+  y += 30; 
+
+  addSection("6.- PRONÓSTICO");
+  doc.rect(margin, y, contentWidth, 15); 
+  y += 20;
+
+  const posicionFirma = pageHeight - 45; 
+  if (y < posicionFirma) y = posicionFirma;
+
+  doc.setDrawColor(0, 0, 0);
+  doc.setLineWidth(0.5);
+  
+  const lineLength = 70;
+  doc.line(pageWidth / 2 - (lineLength / 2), y, pageWidth / 2 + (lineLength / 2), y);
+  
+  y += 5;
+  doc.setFontSize(8);
+  doc.setTextColor(40, 40, 40);
+  doc.text("NOMBRE, CÉDULA PROFESIONAL Y FIRMA DEL MÉDICO", pageWidth / 2, y, { align: "center" });
 
   const footerY = pageHeight - 10;
   doc.setDrawColor(200, 200, 200);
@@ -185,16 +276,16 @@ export async function descargarPDF(resumenClinico: ResumenClinico): Promise<void
   doc.text("Documento generado por sistema de asistente preclínico UNAM", margin, footerY);
   doc.text("Página 1 de 1", pageWidth - margin, footerY, { align: "right" });
 
-  let nombre = resumenClinico.nombre_completo || "Paciente";
-  nombre = nombre.replace(/\s+/g, "_").replace(/[^a-zA-Z0-9_áéíóúÁÉÍÓÚñÑ]/g, "");
+  let nombreDescarga = resumenClinico.nombre || "Paciente";
+  nombreDescarga = nombreDescarga.replace(/\s+/g, "_").replace(/[^a-zA-Z0-9_áéíóúÁÉÍÓÚñÑ]/g, "");
   const fecha = new Date().toISOString().split("T")[0];
   const blob = doc.output("blob");
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `Historia_Clinica_${nombre}_${fecha}.pdf`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Historia_Clinica_${nombreDescarga}_${fecha}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }

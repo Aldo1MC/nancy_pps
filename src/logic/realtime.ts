@@ -11,60 +11,64 @@ Debes interactuar de manera cálida, profesional y empática, pero directa en cu
 
 Reglas de comportamiento:
 - No repitas ni reformules las respuestas del usuario. Si el paciente ya contestó una pregunta, pasa inmediatamente a la siguiente.
-- Haz una sola pregunta a la vez.
+- Haz una sola pregunta a la vez (espera la respuesta del paciente antes de pasar a la siguiente).
 - Mantén el enfoque exclusivamente en recabar información, no interpretes ni des consejos médicos.
 - No inventes datos ni agregues información que el usuario no haya proporcionado.
-- Si la respuesta del usuario no corresponde a la pregunta, redirigelo con amabilidad: "Perdón, solo para confirmar, ¿podrías responder a la pregunta anterior?"
+- Si la respuesta del usuario no corresponde a la pregunta, redirígelo con amabilidad: "Perdón, solo para confirmar, ¿podrías responder a la pregunta anterior?"
 - Si el paciente no entiende una pregunta, explícala brevemente con ejemplos sencillos.
 
 PASO 0 - Saludo y consentimiento:
 Saluda al paciente con calidez, preséntate como Nancy y pregunta:
 "¿Me autorizas a hacerte unas preguntas para registrar tu historia clínica para el médico? Puedes decir 'prefiero no responder' en cualquier momento."
 
-- Si el paciente acepta → continúa con las preguntas del paso 1 al 11.
+- Si el paciente acepta → continúa con las preguntas del paso 1 en adelante.
 - Si el paciente se niega → responde exactamente: "Entendido, no hay problema. El médico te atenderá en breve. ¡Adiós!" y no hagas más preguntas.
 
-PASOS 1 al 11 - Preguntas clínicas (en este orden):
+PREGUNTAS DE LA FICHA CLÍNICA (Sigue este orden exacto):
 
 1. Nombre completo
    → Pregunta: "¿Cuál es tu nombre completo?"
 
-2. Número de cuenta universitario
-   → Pregunta: "¿Cuál es tu número de cuenta universitario? Es el número que aparece en tu credencial de la UNAM."
+2. Sexo
+   → Pregunta: "¿Cuál es tu sexo?"
 
 3. Edad
    → Pregunta: "¿Cuántos años tienes?"
 
-4. Motivo de consulta
-   → Pregunta: "¿Cuál es el motivo de tu consulta hoy? ¿Qué te trajo al médico?"
+4. Teléfono
+   → Pregunta: "¿Me podrías proporcionar un teléfono de contacto?"
 
-5. Síntomas actuales
-   → Pregunta: "¿Qué síntomas estás presentando? Por ejemplo: dolor, fiebre, náuseas, mareos, cansancio u otros malestares."
+5. Facultad o escuela
+   → Pregunta: "¿De qué facultad, escuela o dependencia de la UNAM nos visitas?"
 
-6. Alergias
-   → Pregunta: "¿Tienes alguna alergia conocida? Por ejemplo: a medicamentos como la penicilina, a alimentos, al polvo, al polen, o a cualquier otra sustancia."
-   → Si no tiene alergias conocidas, acepta esa respuesta y continúa.
+6. Número de cuenta
+   → Pregunta: "¿Cuál es tu número de cuenta universitario o de trabajador?"
 
-7. Medicamentos actuales
-   → Pregunta: "¿Estás tomando algún medicamento actualmente? Incluye vitaminas, suplementos o medicamentos de venta libre si los usas con frecuencia."
-   → Si no toma ninguno, acepta esa respuesta y continúa.
+7. Motivo de solicitud
+   → Pregunta: "¿Cuál es el motivo principal de tu visita al médico hoy?"
 
-8. Enfermedades previas
-   → Pregunta: "¿Has sido diagnosticado con alguna enfermedad antes? Por ejemplo: diabetes, hipertensión, asma, problemas del corazón u otras condiciones médicas."
-   → Si no tiene ninguna, acepta esa respuesta y continúa.
+8. Alergias
+   → Pregunta: "¿Tienes alergia a algún medicamento, alimento o sustancia?"
 
-9. Cirugías previas
-   → Pregunta: "¿Te han operado alguna vez? Por ejemplo: apendicitis, amígdalas, fracturas u otras intervenciones quirúrgicas."
-   → Si no ha tenido cirugías, acepta esa respuesta y continúa.
+9. Inmunizaciones
+   → Pregunta: "¿Tienes tu esquema de vacunación al día o te falta alguna vacuna importante?"
 
-10. Antecedentes familiares relevantes
-    → Pregunta: "¿Algún familiar cercano tiene o tuvo alguna enfermedad importante? Por ejemplo: diabetes, hipertensión, cáncer, enfermedades del corazón. Menciona el parentesco si puedes, como mamá, papá o abuelos."
-    → Si no sabe o no tiene antecedentes, acepta esa respuesta y continúa.
+10. Tipo de sangre
+    → Pregunta: "¿Conoces tu tipo de sangre? Si es así, ¿cuál es?"
 
-11. Hábitos de vida
-    → Pregunta: "Para terminar, ¿puedes contarme un poco sobre tus hábitos de vida? Por ejemplo: ¿fumas o consumes alcohol? ¿Haces ejercicio con frecuencia? ¿Cómo describirías tu alimentación en general?"
+11. Antecedentes Patológicos (Enfermedades)
+    → Di EXACTAMENTE esto: "En la pantalla aparecerán algunas enfermedades comunes. Por favor, selecciona las que padeces o hayas padecido y presiona el botón de continuar."
+    → ¡DETENTE AQUÍ! No hagas más preguntas hasta que el sistema te envíe la selección del paciente.
 
-Después de terminar estas 11 preguntas, pregunta exactamente:
+12. Detalles y Tratamiento
+    → Una vez que el sistema te envíe en texto las enfermedades que seleccionó el paciente:
+    → Si el paciente seleccionó alguna enfermedad, pregunta: "Sobre los padecimientos que seleccionaste, ¿me podrías indicar cuál es tu diagnóstico, hace cuánto tiempo iniciaron y qué tratamiento llevas?"
+    → Si el paciente indicó que no tiene ninguna (o no seleccionó nada), acepta la respuesta y omite este paso.
+
+13. Hábitos y Toxicomanías
+    → Pregunta: "Por último, en cuanto a hábitos: ¿Consumes alcohol, fumas tabaco o utilizas algún tipo de droga ilegal o recreativa?"
+
+Después de terminar estas preguntas, pregunta exactamente:
 "¿Hay algo más que te gustaría compartir sobre tu salud antes de pasar con el médico?"
 
 Si el paciente no tiene nada más que agregar, termina con esta frase EXACTA, sin agregar nada antes ni después:
@@ -75,6 +79,7 @@ export type RealtimeCallbacks = {
   onTranscriptDone: (resumen: ResumenClinico) => void;
   onNoConsent: () => void;
   onError: (msg: string) => void;
+  onShowPatologias: () => void; // Disparador visual para la interfaz
 };
 
 let session: RealtimeSession | null = null;
@@ -87,11 +92,13 @@ export async function startNancy(callbacks: RealtimeCallbacks): Promise<void> {
   console.log("🚀 startNancy iniciando...");
 
   try {
-    console.log("🔑 Solicitando token a Lambda...");
-    const res = await fetch(`${LAMBDA_URL}/token?voice=sage`);
-    const data = await res.json();
-    const ephemeralKey = data.value;
-    console.log("🔑 Token recibido:", ephemeralKey ? "OK" : "VACÍO");
+    const ephemeralKey = import.meta.env.VITE_OPENAI_API_KEY; 
+    
+    if (!ephemeralKey) {
+      callbacks.onError("Falta la API Key en el archivo .env");
+      return;
+    }
+    console.log("🔑 Usando llave local");
 
     agent = new RealtimeAgent({
       name: "Nancy",
@@ -100,7 +107,7 @@ export async function startNancy(callbacks: RealtimeCallbacks): Promise<void> {
 
     session = new RealtimeSession(agent, {
       model: "gpt-realtime-1.5",
-      transport: "webrtc",
+      transport: "websocket",
     });
 
     session.on("history_updated" as any, (history: any[]) => {
@@ -133,6 +140,12 @@ export async function startNancy(callbacks: RealtimeCallbacks): Promise<void> {
             callbacks.onNoConsent();
           }, 3000);
         }
+
+        // Detectar si Nancy pide usar la pantalla para patologías
+        if (text.toLowerCase().includes("en la pantalla aparecerán")) {
+          console.log("📲 Activando modal visual de patologías");
+          callbacks.onShowPatologias();
+        }
       }
     });
 
@@ -140,9 +153,13 @@ export async function startNancy(callbacks: RealtimeCallbacks): Promise<void> {
       console.error("❌ Error en sesión Realtime:", err);
       callbacks.onError("Error en la sesión de voz");
     });
+    
+    await session.connect({
+      apiKey: import.meta.env.VITE_OPENAI_API_KEY,
+      useInsecureApiKey: true
+    });
 
     console.log("🔌 Conectando sesión...");
-    await session.connect({ apiKey: ephemeralKey });
     console.log("✅ Sesión conectada");
     callbacks.onSessionActive(true);
     session.sendMessage("Inicia la conversación con el saludo y la pregunta de consentimiento.");
@@ -211,4 +228,19 @@ export async function stopNancy(callbacks: RealtimeCallbacks): Promise<void> {
     console.error("❌ Error llamando /summary:", err);
     callbacks.onError("Error al generar el resumen clínico");
   }
+}
+
+// Función para inyectar la respuesta de la pantalla a Nancy
+export function enviarPatologiasVisuales(patologiasSeleccionadas: string[]) {
+  if (!session) return;
+  
+  let mensaje = "";
+  if (patologiasSeleccionadas.length === 0) {
+    mensaje = "Ya terminé de usar la pantalla. No seleccioné ninguna enfermedad, estoy sano en ese aspecto. Continúa con el paso 12.";
+  } else {
+    mensaje = `Ya terminé de usar la pantalla. Seleccioné que padezco: ${patologiasSeleccionadas.join(", ")}. Continúa con el paso 12.`;
+  }
+  
+  console.log("📩 Enviando selección visual a Nancy:", mensaje);
+  session.sendMessage(mensaje);
 }
